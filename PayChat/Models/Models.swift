@@ -1,0 +1,57 @@
+import Foundation
+import FirebaseFirestore
+
+// users/{uid}
+struct AppUser: Codable, Identifiable {
+    @DocumentID var id: String?
+    var name: String
+    var email: String
+    var balance: Int
+}
+
+// chats/{uidA_uidB}
+struct Chat: Codable, Identifiable {
+    @DocumentID var id: String?
+    var members: [String]
+    var names: [String: String]
+    var lastMessage: String?
+    var updatedAt: Date?
+
+    func otherName(me: String) -> String {
+        names.first { $0.key != me }?.value ?? "Unknown"
+    }
+}
+
+enum MessageType: String, Codable {
+    case text, payment, request
+}
+
+enum RequestStatus: String, Codable {
+    case pending, paid, declined
+}
+
+// chats/{chatId}/messages/{id}
+struct Message: Codable, Identifiable {
+    @DocumentID var id: String?
+    var senderId: String
+    var type: MessageType
+    var text: String
+    var amount: Int?
+    var status: RequestStatus?
+    var txId: String?
+    var createdAt: Date
+}
+
+// txns/{id}
+struct Txn: Codable, Identifiable {
+    @DocumentID var id: String?
+    var from: String
+    var to: String
+    var fromName: String
+    var toName: String
+    var amount: Int
+    var createdAt: Date
+    var type: String?          // "recharge" for top-ups, nil for transfers
+
+    var isRecharge: Bool { type == "recharge" }
+}

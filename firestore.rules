@@ -1,0 +1,109 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function signedIn() { return request.auth != null; }
+    function me() { return request.auth.uid; }
+    function txPath(id) { return /databases/$(database)/documents/txns/$(id); }
+    function userPath(id) { return /databases/$(database)/documents/users/$(id); }
+
+    // A balance can only change when a NEW txn doc is created in the same
+    // transaction, the caller is its sender, and the change matches its amount.
+    function validTransfer(uid) {
+      let txId = request.resource.data.lastTxId;
+      let tx = getAfter(txPath(txId)).data;
+      let delta = request.resource.data.balance - resource.data.balance;
+      return !exists(txPath(txId))
+        && existsAfter(txPath(txId))
+        && tx.from == me()
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['balance', 'lastTxId'])
+        && ((uid == tx.from && delta + tx.amount == 0 && request.resource.data.balance >= 0)
+            || (uid == tx.to && delta == tx.amount));
+    }
+
+    // Demo top-up: only my own balance, only up by the amount of a NEW
+    // "recharge" txn created in the same batch.
+    function validRecharge(uid) {
+      let txId = request.resource.data.lastTxId;
+      let tx = getAfter(txPath(txId)).data;
+      return uid == me()
+        && !exists(txPath(txId))
+        && existsAfter(txPath(txId))
+        && tx.type == 'recharge'
+        && tx.to == me()
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['balance', 'lastTxId'])
+        && request.resource.data.balance - resource.data.balance == tx.amount;
+    }
+
+    match /users/{uid} {
+      allow read: if signedIn();
+      allow create: if signedIn() && me() == uid
+        && request.resource.data.keys().hasOnly(['name', 'email', 'balance'])
+        && request.resource.data.balance == 1000;
+      allow update: if signedIn() && (validTransfer(uid) || validRecharge(uid));
+
+      // PIN hash: owner only
+      match /private/{doc} {
+        allow read, write: if signedIn() && me() == uid;
+      }
+    }
+
+    match /txns/{txId} {
+      allow read: if signedIn() && me() in resource.data.participants;
+      allow create: if signedIn()
+        && request.resource.data.from == me()
+        && request.resource.data.to != me()
+        && request.resource.data.amount is int
+        && request.resource.data.amount > 0
+        && request.resource.data.participants == [me(), request.resource.data.to]
+        && getAfter(userPath(me())).data.lastTxId == txId
+        && getAfter(userPath(request.resource.data.to)).data.lastTxId == txId;
+
+      // Recharge: to myself, capped at 5000 per top-up.
+      allow create: if signedIn()
+        && request.resource.data.type == 'recharge'
+        && request.resource.data.from == me()
+        && request.resource.data.to == me()
+        && request.resource.data.amount is int
+        && request.resource.data.amount > 0
+        && request.resource.data.amount <= 5000
+        && request.resource.data.participants == [me()]
+        && getAfter(userPath(me())).data.lastTxId == txId;
+    }
+
+    match /chats/{chatId} {
+      allow read: if signedIn() && me() in resource.data.members;
+      allow create: if signedIn()
+        && me() in request.resource.data.members
+        && request.resource.data.members.size() == 2;
+      allow update: if signedIn()
+        && me() in resource.data.members
+        && request.resource.data.members == resource.data.members;
+
+      match /messages/{msgId} {
+        function members() {
+          return get(/databases/$(database)/documents/chats/$(chatId)).data.members;
+        }
+        function msg() { return request.resource.data; }
+
+        allow read: if signedIn() && me() in members();
+
+        allow create: if signedIn() && me() in members()
+          && msg().senderId == me()
+          && (msg().type == 'text'
+              || (msg().type == 'request' && msg().amount is int
+                  && msg().amount > 0 && msg().status == 'pending')
+              || (msg().type == 'payment' && existsAfter(txPath(msg().txId))));
+
+        // Only the person who was asked can pay or decline a pending request.
+        allow update: if signedIn() && me() in members()
+          && resource.data.type == 'request'
+          && resource.data.status == 'pending'
+          && resource.data.senderId != me()
+          && msg().diff(resource.data).affectedKeys().hasOnly(['status', 'txId'])
+          && (msg().status == 'declined'
+              || (msg().status == 'paid' && existsAfter(txPath(msg().txId))));
+      }
+    }
+  }
+}

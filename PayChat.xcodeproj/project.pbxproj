@@ -1,0 +1,457 @@
+// !$*UTF8*$!
+{
+	archiveVersion = 1;
+	classes = {
+	};
+	objectVersion = 77;
+	objects = {
+
+/* Begin PBXBuildFile section */
+		03D4C5A9BD260378670B7F17 /* KeypadView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6CC8E42197008C959FB63E67 /* KeypadView.swift */; };
+		042F4C22F4183DA5E30A70A0 /* PayChatApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = BC59F79BF0D3B5C837F8090C /* PayChatApp.swift */; };
+		0A6ECE4E8F8C2E57596A6AB3 /* MessageBubble.swift in Sources */ = {isa = PBXBuildFile; fileRef = 21CB0FFC4F9FBB2B7F679C93 /* MessageBubble.swift */; };
+		0F9F6E96EA1AF47D7791C318 /* NewChatView.swift in Sources */ = {isa = PBXBuildFile; fileRef = DF49D501E3382D325F7C5935 /* NewChatView.swift */; };
+		1DAEA7CB2CCC285FC7E39ACA /* Models.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2A92ED6E2DB8FAF38BA20BDC /* Models.swift */; };
+		3E04DF1BC1A839C00AF34533 /* MoneySheet.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6C8B20D1DF560A2518355C79 /* MoneySheet.swift */; };
+		48E36C0E0493CAF66DAD498B /* FirebaseFirestore in Frameworks */ = {isa = PBXBuildFile; productRef = FF1A41D3574601A04B507A97 /* FirebaseFirestore */; };
+		5723ABE1430555BBA7F385E8 /* WalletView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 34B2E6D33BD28A12DC965994 /* WalletView.swift */; };
+		81D82A57469CFFDA90D406AA /* Stores.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1864F3FEB1B67EC3FC483CAE /* Stores.swift */; };
+		8F63EB1CF34D7A7590AA8E3E /* FirebaseAuth in Frameworks */ = {isa = PBXBuildFile; productRef = 483AB14EBABED007061A7E28 /* FirebaseAuth */; };
+		8FB52F020E6CA70DDA9B9D59 /* PinPadView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6FA036C1A211E4D93F204312 /* PinPadView.swift */; };
+		A0DEF43176073E3478C0394E /* PaymentService.swift in Sources */ = {isa = PBXBuildFile; fileRef = 67762EDC6D6E1CE4C5338712 /* PaymentService.swift */; };
+		A11D6CDFCF0AECDEBA389242 /* AuthView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 20EA13D58553561C4A9F4127 /* AuthView.swift */; };
+		A182E38925406DD092E2C866 /* AuthService.swift in Sources */ = {isa = PBXBuildFile; fileRef = 79FC3F75F0D43F55ED16C11C /* AuthService.swift */; };
+		A1B2C3D4E5F6A7B8C9D0E1F2 /* GoogleService-Info.plist in Resources */ = {isa = PBXBuildFile; fileRef = B1C2D3E4F5A6B7C8D9E0F1A2 /* GoogleService-Info.plist */; };
+		A5110D7601F51490DC258566 /* Theme.swift in Sources */ = {isa = PBXBuildFile; fileRef = BEB4F08C70063FA5DB24D0C5 /* Theme.swift */; };
+		B1F268B1F335B94A0D7E4DF6 /* ChatService.swift in Sources */ = {isa = PBXBuildFile; fileRef = 64C71A515BAC0D37AD64CA63 /* ChatService.swift */; };
+		B578DEC033D1EDEBC420FBFC /* ChatListView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0FAEB15FA3C882EEC68D7165 /* ChatListView.swift */; };
+		D29010EFCFD86571FA60428B /* ChatView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6DD8DE7AA93D2266DB88D1F0 /* ChatView.swift */; };
+		E7B0C264A10D413F293E4D06 /* RootView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2B31CE5219C788B9030EFF19 /* RootView.swift */; };
+		D1E2F3A4B5C6D7E8F9A0B1C2 /* RechargeSheet.swift in Sources */ = {isa = PBXBuildFile; fileRef = E1F2A3B4C5D6E7F8A9B0C1D2 /* RechargeSheet.swift */; };
+/* End PBXBuildFile section */
+
+/* Begin PBXFileReference section */
+		0FAEB15FA3C882EEC68D7165 /* ChatListView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ChatListView.swift; sourceTree = "<group>"; };
+		1864F3FEB1B67EC3FC483CAE /* Stores.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Stores.swift; sourceTree = "<group>"; };
+		20EA13D58553561C4A9F4127 /* AuthView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AuthView.swift; sourceTree = "<group>"; };
+		21CB0FFC4F9FBB2B7F679C93 /* MessageBubble.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MessageBubble.swift; sourceTree = "<group>"; };
+		2A92ED6E2DB8FAF38BA20BDC /* Models.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Models.swift; sourceTree = "<group>"; };
+		2B31CE5219C788B9030EFF19 /* RootView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RootView.swift; sourceTree = "<group>"; };
+		34B2E6D33BD28A12DC965994 /* WalletView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WalletView.swift; sourceTree = "<group>"; };
+		64C71A515BAC0D37AD64CA63 /* ChatService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ChatService.swift; sourceTree = "<group>"; };
+		67762EDC6D6E1CE4C5338712 /* PaymentService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PaymentService.swift; sourceTree = "<group>"; };
+		6C8B20D1DF560A2518355C79 /* MoneySheet.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MoneySheet.swift; sourceTree = "<group>"; };
+		6CC8E42197008C959FB63E67 /* KeypadView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = KeypadView.swift; sourceTree = "<group>"; };
+		6DD8DE7AA93D2266DB88D1F0 /* ChatView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ChatView.swift; sourceTree = "<group>"; };
+		6FA036C1A211E4D93F204312 /* PinPadView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PinPadView.swift; sourceTree = "<group>"; };
+		79FC3F75F0D43F55ED16C11C /* AuthService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AuthService.swift; sourceTree = "<group>"; };
+		9CFCBACFF76A4798BE0DA09A /* PayChat.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = PayChat.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		B1C2D3E4F5A6B7C8D9E0F1A2 /* GoogleService-Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = "GoogleService-Info.plist"; sourceTree = "<group>"; };
+		BC59F79BF0D3B5C837F8090C /* PayChatApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PayChatApp.swift; sourceTree = "<group>"; };
+		BEB4F08C70063FA5DB24D0C5 /* Theme.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Theme.swift; sourceTree = "<group>"; };
+		DF49D501E3382D325F7C5935 /* NewChatView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NewChatView.swift; sourceTree = "<group>"; };
+		E1F2A3B4C5D6E7F8A9B0C1D2 /* RechargeSheet.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RechargeSheet.swift; sourceTree = "<group>"; };
+/* End PBXFileReference section */
+
+/* Begin PBXFrameworksBuildPhase section */
+		2FB1A28B22697F2F997A7214 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				8F63EB1CF34D7A7590AA8E3E /* FirebaseAuth in Frameworks */,
+				48E36C0E0493CAF66DAD498B /* FirebaseFirestore in Frameworks */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXFrameworksBuildPhase section */
+
+/* Begin PBXGroup section */
+		2A5E8B94B9C321D1A6961C9A /* App */ = {
+			isa = PBXGroup;
+			children = (
+				BC59F79BF0D3B5C837F8090C /* PayChatApp.swift */,
+				2B31CE5219C788B9030EFF19 /* RootView.swift */,
+			);
+			path = App;
+			sourceTree = "<group>";
+		};
+		444FFDBC5A6A2EEE4C42BB8A = {
+			isa = PBXGroup;
+			children = (
+				4510B8E84B13387C6CE2D5D0 /* PayChat */,
+				B4D076983091BFC84FAAF7BA /* Products */,
+			);
+			sourceTree = "<group>";
+		};
+		4510B8E84B13387C6CE2D5D0 /* PayChat */ = {
+			isa = PBXGroup;
+			children = (
+				2A5E8B94B9C321D1A6961C9A /* App */,
+				CF48F3CAEC3B9AC49439D6BE /* Models */,
+				7663C43629E83DA5A2C44DB0 /* Services */,
+				EDCD519244FF426C7AEA2B08 /* Views */,
+				B1C2D3E4F5A6B7C8D9E0F1A2 /* GoogleService-Info.plist */,
+			);
+			path = PayChat;
+			sourceTree = "<group>";
+		};
+		7663C43629E83DA5A2C44DB0 /* Services */ = {
+			isa = PBXGroup;
+			children = (
+				79FC3F75F0D43F55ED16C11C /* AuthService.swift */,
+				64C71A515BAC0D37AD64CA63 /* ChatService.swift */,
+				67762EDC6D6E1CE4C5338712 /* PaymentService.swift */,
+				1864F3FEB1B67EC3FC483CAE /* Stores.swift */,
+			);
+			path = Services;
+			sourceTree = "<group>";
+		};
+		B4D076983091BFC84FAAF7BA /* Products */ = {
+			isa = PBXGroup;
+			children = (
+				9CFCBACFF76A4798BE0DA09A /* PayChat.app */,
+			);
+			name = Products;
+			sourceTree = "<group>";
+		};
+		CF48F3CAEC3B9AC49439D6BE /* Models */ = {
+			isa = PBXGroup;
+			children = (
+				2A92ED6E2DB8FAF38BA20BDC /* Models.swift */,
+			);
+			path = Models;
+			sourceTree = "<group>";
+		};
+		DDB4B4118998CDC87BF7B230 /* Components */ = {
+			isa = PBXGroup;
+			children = (
+				6CC8E42197008C959FB63E67 /* KeypadView.swift */,
+				21CB0FFC4F9FBB2B7F679C93 /* MessageBubble.swift */,
+				6FA036C1A211E4D93F204312 /* PinPadView.swift */,
+				BEB4F08C70063FA5DB24D0C5 /* Theme.swift */,
+			);
+			path = Components;
+			sourceTree = "<group>";
+		};
+		EDCD519244FF426C7AEA2B08 /* Views */ = {
+			isa = PBXGroup;
+			children = (
+				20EA13D58553561C4A9F4127 /* AuthView.swift */,
+				0FAEB15FA3C882EEC68D7165 /* ChatListView.swift */,
+				6DD8DE7AA93D2266DB88D1F0 /* ChatView.swift */,
+				6C8B20D1DF560A2518355C79 /* MoneySheet.swift */,
+				DF49D501E3382D325F7C5935 /* NewChatView.swift */,
+				34B2E6D33BD28A12DC965994 /* WalletView.swift */,
+				E1F2A3B4C5D6E7F8A9B0C1D2 /* RechargeSheet.swift */,
+				DDB4B4118998CDC87BF7B230 /* Components */,
+			);
+			path = Views;
+			sourceTree = "<group>";
+		};
+/* End PBXGroup section */
+
+/* Begin PBXNativeTarget section */
+		10E6A046CE2B0220182EE65C /* PayChat */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 6F11D73BDC4E4386AC53E4A1 /* Build configuration list for PBXNativeTarget "PayChat" */;
+			buildPhases = (
+				17582FD05355481F6D42584C /* Sources */,
+				2FB1A28B22697F2F997A7214 /* Frameworks */,
+				C1D2E3F4A5B6C7D8E9F0A1B2 /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			name = PayChat;
+			packageProductDependencies = (
+				483AB14EBABED007061A7E28 /* FirebaseAuth */,
+				FF1A41D3574601A04B507A97 /* FirebaseFirestore */,
+			);
+			productName = PayChat;
+			productReference = 9CFCBACFF76A4798BE0DA09A /* PayChat.app */;
+			productType = "com.apple.product-type.application";
+		};
+/* End PBXNativeTarget section */
+
+/* Begin PBXProject section */
+		FE80EC8AF4042A01126F6BD4 /* Project object */ = {
+			isa = PBXProject;
+			attributes = {
+				BuildIndependentTargetsInParallel = YES;
+				LastUpgradeCheck = 1430;
+			};
+			buildConfigurationList = 58C06197681612D16D3AF031 /* Build configuration list for PBXProject "PayChat" */;
+			developmentRegion = en;
+			hasScannedForEncodings = 0;
+			knownRegions = (
+				Base,
+				en,
+			);
+			mainGroup = 444FFDBC5A6A2EEE4C42BB8A;
+			minimizedProjectReferenceProxies = 1;
+			packageReferences = (
+				7135B5B986A47C7ECF7F41DB /* XCRemoteSwiftPackageReference "firebase-ios-sdk" */,
+			);
+			preferredProjectObjectVersion = 77;
+			productRefGroup = B4D076983091BFC84FAAF7BA /* Products */;
+			projectDirPath = "";
+			projectRoot = "";
+			targets = (
+				10E6A046CE2B0220182EE65C /* PayChat */,
+			);
+		};
+/* End PBXProject section */
+
+/* Begin PBXResourcesBuildPhase section */
+		C1D2E3F4A5B6C7D8E9F0A1B2 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				A1B2C3D4E5F6A7B8C9D0E1F2 /* GoogleService-Info.plist in Resources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXResourcesBuildPhase section */
+
+/* Begin PBXSourcesBuildPhase section */
+		17582FD05355481F6D42584C /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				A182E38925406DD092E2C866 /* AuthService.swift in Sources */,
+				A11D6CDFCF0AECDEBA389242 /* AuthView.swift in Sources */,
+				B578DEC033D1EDEBC420FBFC /* ChatListView.swift in Sources */,
+				B1F268B1F335B94A0D7E4DF6 /* ChatService.swift in Sources */,
+				D29010EFCFD86571FA60428B /* ChatView.swift in Sources */,
+				03D4C5A9BD260378670B7F17 /* KeypadView.swift in Sources */,
+				0A6ECE4E8F8C2E57596A6AB3 /* MessageBubble.swift in Sources */,
+				1DAEA7CB2CCC285FC7E39ACA /* Models.swift in Sources */,
+				3E04DF1BC1A839C00AF34533 /* MoneySheet.swift in Sources */,
+				0F9F6E96EA1AF47D7791C318 /* NewChatView.swift in Sources */,
+				042F4C22F4183DA5E30A70A0 /* PayChatApp.swift in Sources */,
+				A0DEF43176073E3478C0394E /* PaymentService.swift in Sources */,
+				8FB52F020E6CA70DDA9B9D59 /* PinPadView.swift in Sources */,
+				E7B0C264A10D413F293E4D06 /* RootView.swift in Sources */,
+				81D82A57469CFFDA90D406AA /* Stores.swift in Sources */,
+				A5110D7601F51490DC258566 /* Theme.swift in Sources */,
+				5723ABE1430555BBA7F385E8 /* WalletView.swift in Sources */,
+				D1E2F3A4B5C6D7E8F9A0B1C2 /* RechargeSheet.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXSourcesBuildPhase section */
+
+/* Begin XCBuildConfiguration section */
+		01188B82E25B70122A68D307 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				CODE_SIGN_IDENTITY = "iPhone Developer";
+				CURRENT_PROJECT_VERSION = 1;
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_KEY_NSFaceIDUsageDescription = "Confirm payments with Face ID";
+				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
+				INFOPLIST_KEY_UISupportedInterfaceOrientations_iPhone = UIInterfaceOrientationPortrait;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+				);
+				MARKETING_VERSION = 1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = com.mutiurrahman.ios;
+				SDKROOT = iphoneos;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Release;
+		};
+		3D0210097D2742F5054CBC47 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				CODE_SIGN_IDENTITY = "iPhone Developer";
+				CURRENT_PROJECT_VERSION = 1;
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_KEY_NSFaceIDUsageDescription = "Confirm payments with Face ID";
+				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
+				INFOPLIST_KEY_UISupportedInterfaceOrientations_iPhone = UIInterfaceOrientationPortrait;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+				);
+				MARKETING_VERSION = 1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = com.mutiurrahman.ios;
+				SDKROOT = iphoneos;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Debug;
+		};
+		9123B342B78A9E02DF72A88D /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				CLANG_ANALYZER_NONNULL = YES;
+				CLANG_ANALYZER_NUMBER_OBJECT_CONVERSION = YES_AGGRESSIVE;
+				CLANG_CXX_LANGUAGE_STANDARD = "gnu++14";
+				CLANG_CXX_LIBRARY = "libc++";
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				CLANG_ENABLE_OBJC_WEAK = YES;
+				CLANG_WARN_BLOCK_CAPTURE_AUTORELEASING = YES;
+				CLANG_WARN_BOOL_CONVERSION = YES;
+				CLANG_WARN_COMMA = YES;
+				CLANG_WARN_CONSTANT_CONVERSION = YES;
+				CLANG_WARN_DEPRECATED_OBJC_IMPLEMENTATIONS = YES;
+				CLANG_WARN_DIRECT_OBJC_ISA_USAGE = YES_ERROR;
+				CLANG_WARN_DOCUMENTATION_COMMENTS = YES;
+				CLANG_WARN_EMPTY_BODY = YES;
+				CLANG_WARN_ENUM_CONVERSION = YES;
+				CLANG_WARN_INFINITE_RECURSION = YES;
+				CLANG_WARN_INT_CONVERSION = YES;
+				CLANG_WARN_NON_LITERAL_NULL_CONVERSION = YES;
+				CLANG_WARN_OBJC_IMPLICIT_RETAIN_SELF = YES;
+				CLANG_WARN_OBJC_LITERAL_CONVERSION = YES;
+				CLANG_WARN_OBJC_ROOT_CLASS = YES_ERROR;
+				CLANG_WARN_QUOTED_INCLUDE_IN_FRAMEWORK_HEADER = YES;
+				CLANG_WARN_RANGE_LOOP_ANALYSIS = YES;
+				CLANG_WARN_STRICT_PROTOTYPES = YES;
+				CLANG_WARN_SUSPICIOUS_MOVE = YES;
+				CLANG_WARN_UNGUARDED_AVAILABILITY = YES_AGGRESSIVE;
+				CLANG_WARN_UNREACHABLE_CODE = YES;
+				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
+				COPY_PHASE_STRIP = NO;
+				DEBUG_INFORMATION_FORMAT = dwarf;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				ENABLE_TESTABILITY = YES;
+				GCC_C_LANGUAGE_STANDARD = gnu11;
+				GCC_DYNAMIC_NO_PIC = NO;
+				GCC_NO_COMMON_BLOCKS = YES;
+				GCC_OPTIMIZATION_LEVEL = 0;
+				GCC_PREPROCESSOR_DEFINITIONS = (
+					"$(inherited)",
+					"DEBUG=1",
+				);
+				GCC_WARN_64_TO_32_BIT_CONVERSION = YES;
+				GCC_WARN_ABOUT_RETURN_TYPE = YES_ERROR;
+				GCC_WARN_UNDECLARED_SELECTOR = YES;
+				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
+				GCC_WARN_UNUSED_FUNCTION = YES;
+				GCC_WARN_UNUSED_VARIABLE = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+				MTL_ENABLE_DEBUG_INFO = INCLUDE_SOURCE;
+				MTL_FAST_MATH = YES;
+				ONLY_ACTIVE_ARCH = YES;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = iphoneos;
+				SWIFT_ACTIVE_COMPILATION_CONDITIONS = DEBUG;
+				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
+				SWIFT_VERSION = 5.0;
+			};
+			name = Debug;
+		};
+		E551F32162DA1EDEA570C323 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				CLANG_ANALYZER_NONNULL = YES;
+				CLANG_ANALYZER_NUMBER_OBJECT_CONVERSION = YES_AGGRESSIVE;
+				CLANG_CXX_LANGUAGE_STANDARD = "gnu++14";
+				CLANG_CXX_LIBRARY = "libc++";
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				CLANG_ENABLE_OBJC_WEAK = YES;
+				CLANG_WARN_BLOCK_CAPTURE_AUTORELEASING = YES;
+				CLANG_WARN_BOOL_CONVERSION = YES;
+				CLANG_WARN_COMMA = YES;
+				CLANG_WARN_CONSTANT_CONVERSION = YES;
+				CLANG_WARN_DEPRECATED_OBJC_IMPLEMENTATIONS = YES;
+				CLANG_WARN_DIRECT_OBJC_ISA_USAGE = YES_ERROR;
+				CLANG_WARN_DOCUMENTATION_COMMENTS = YES;
+				CLANG_WARN_EMPTY_BODY = YES;
+				CLANG_WARN_ENUM_CONVERSION = YES;
+				CLANG_WARN_INFINITE_RECURSION = YES;
+				CLANG_WARN_INT_CONVERSION = YES;
+				CLANG_WARN_NON_LITERAL_NULL_CONVERSION = YES;
+				CLANG_WARN_OBJC_IMPLICIT_RETAIN_SELF = YES;
+				CLANG_WARN_OBJC_LITERAL_CONVERSION = YES;
+				CLANG_WARN_OBJC_ROOT_CLASS = YES_ERROR;
+				CLANG_WARN_QUOTED_INCLUDE_IN_FRAMEWORK_HEADER = YES;
+				CLANG_WARN_RANGE_LOOP_ANALYSIS = YES;
+				CLANG_WARN_STRICT_PROTOTYPES = YES;
+				CLANG_WARN_SUSPICIOUS_MOVE = YES;
+				CLANG_WARN_UNGUARDED_AVAILABILITY = YES_AGGRESSIVE;
+				CLANG_WARN_UNREACHABLE_CODE = YES;
+				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
+				COPY_PHASE_STRIP = NO;
+				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
+				ENABLE_NS_ASSERTIONS = NO;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				GCC_C_LANGUAGE_STANDARD = gnu11;
+				GCC_NO_COMMON_BLOCKS = YES;
+				GCC_WARN_64_TO_32_BIT_CONVERSION = YES;
+				GCC_WARN_ABOUT_RETURN_TYPE = YES_ERROR;
+				GCC_WARN_UNDECLARED_SELECTOR = YES;
+				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
+				GCC_WARN_UNUSED_FUNCTION = YES;
+				GCC_WARN_UNUSED_VARIABLE = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+				MTL_ENABLE_DEBUG_INFO = NO;
+				MTL_FAST_MATH = YES;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = iphoneos;
+				SWIFT_COMPILATION_MODE = wholemodule;
+				SWIFT_OPTIMIZATION_LEVEL = "-O";
+				SWIFT_VERSION = 5.0;
+			};
+			name = Release;
+		};
+/* End XCBuildConfiguration section */
+
+/* Begin XCConfigurationList section */
+		58C06197681612D16D3AF031 /* Build configuration list for PBXProject "PayChat" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				9123B342B78A9E02DF72A88D /* Debug */,
+				E551F32162DA1EDEA570C323 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+		6F11D73BDC4E4386AC53E4A1 /* Build configuration list for PBXNativeTarget "PayChat" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				3D0210097D2742F5054CBC47 /* Debug */,
+				01188B82E25B70122A68D307 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+/* End XCConfigurationList section */
+
+/* Begin XCRemoteSwiftPackageReference section */
+		7135B5B986A47C7ECF7F41DB /* XCRemoteSwiftPackageReference "firebase-ios-sdk" */ = {
+			isa = XCRemoteSwiftPackageReference;
+			repositoryURL = "https://github.com/firebase/firebase-ios-sdk";
+			requirement = {
+				kind = upToNextMajorVersion;
+				minimumVersion = 11.0.0;
+			};
+		};
+/* End XCRemoteSwiftPackageReference section */
+
+/* Begin XCSwiftPackageProductDependency section */
+		483AB14EBABED007061A7E28 /* FirebaseAuth */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = 7135B5B986A47C7ECF7F41DB /* XCRemoteSwiftPackageReference "firebase-ios-sdk" */;
+			productName = FirebaseAuth;
+		};
+		FF1A41D3574601A04B507A97 /* FirebaseFirestore */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = 7135B5B986A47C7ECF7F41DB /* XCRemoteSwiftPackageReference "firebase-ios-sdk" */;
+			productName = FirebaseFirestore;
+		};
+/* End XCSwiftPackageProductDependency section */
+	};
+	rootObject = FE80EC8AF4042A01126F6BD4 /* Project object */;
+}
