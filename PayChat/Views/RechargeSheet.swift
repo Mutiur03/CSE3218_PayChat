@@ -1,6 +1,5 @@
 import SwiftUI
 
-// Step 1: pick an amount. Step 2: PIN or Face ID, then top up.
 struct RechargeSheet: View {
     let me: AppUser
 

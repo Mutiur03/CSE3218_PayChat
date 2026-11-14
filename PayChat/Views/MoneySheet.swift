@@ -1,6 +1,5 @@
 import SwiftUI
 
-// Step 1: amount on a number pad. Step 2 (send only): PIN or Face ID.
 struct MoneySheet: View {
     let mode: MoneyMode
     let me: AppUser
@@ -116,7 +115,6 @@ struct MoneySheet: View {
     }
 }
 
-// Used when paying a request from the chat.
 struct PinSheet: View {
     let title: String
     let action: @MainActor () async throws -> Void

@@ -4,7 +4,6 @@ import FirebaseFirestore
 enum ChatService {
     static var db: Firestore { Firestore.firestore() }
 
-    // Same id for both people, so one pair = one chat.
     static func chatId(_ a: String, _ b: String) -> String {
         [a, b].sorted().joined(separator: "_")
     }
@@ -26,12 +25,10 @@ enum ChatService {
         ], merge: true)
     }
 
-    // Field path for "one more unread message for this user".
     static func unreadBump(for uid: String) -> [AnyHashable: Any] {
         ["unread.\(uid)": FieldValue.increment(Int64(1))]
     }
 
-    // Fields written with every new message so the other side can ack it.
     static func lastMessageFields(id: String, sender: String, to otherId: String) -> [AnyHashable: Any] {
         unreadBump(for: otherId).merging([
             "lastMessageId": id,
@@ -41,7 +38,6 @@ enum ChatService {
         ]) { $1 }
     }
 
-    // I've seen everything up to `lastMessageId` (which implies delivered).
     static func markRead(chatId: String, uid: String, lastMessageId: String?) async {
         guard !chatId.isEmpty, !uid.isEmpty else { return }
         var fields: [AnyHashable: Any] = ["unread.\(uid)": 0]
@@ -52,7 +48,6 @@ enum ChatService {
         try? await db.collection("chats").document(chatId).updateData(fields)
     }
 
-    // My app received the newest message in this chat.
     static func markDelivered(chatId: String, uid: String, messageId: String) async {
         try? await db.collection("chats").document(chatId)
             .updateData(["lastDelivered.\(uid)": messageId])

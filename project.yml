@@ -1,5 +1,3 @@
-# XcodeGen spec. On a Mac: brew install xcodegen && xcodegen
-# Creates PayChat.xcodeproj with Firebase packages, Face ID text, iOS 17.
 name: PayChat
 options:
   bundleIdPrefix: com.yourname
@@ -14,7 +12,7 @@ targets:
     type: application
     platform: iOS
     sources:
-      - PayChat          # includes GoogleService-Info.plist once you drop it in
+      - PayChat
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: com.yourname.PayChat

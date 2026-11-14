@@ -1,7 +1,6 @@
 import SwiftUI
 import UIKit
 
-// Plain number pad used for both amounts and PINs.
 struct KeypadView: View {
     let onDigit: (String) -> Void
     let onDelete: () -> Void

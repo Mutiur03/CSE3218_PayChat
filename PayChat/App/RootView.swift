@@ -1,6 +1,5 @@
 import SwiftUI
 
-// Picks the screen based on login state.
 struct RootView: View {
     @EnvironmentObject var auth: AuthService
 
@@ -26,7 +25,6 @@ struct RootView: View {
                     }
                     .font(.footnote.weight(.semibold))
                 }
-                // Only offer sign out when loading has actually failed.
                 if auth.profileError != nil {
                     Button("Sign out") { auth.signOut() }
                         .font(.footnote)

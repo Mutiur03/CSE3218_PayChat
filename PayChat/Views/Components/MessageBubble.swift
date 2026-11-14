@@ -4,7 +4,7 @@ struct MessageBubble: View {
     let message: Message
     let isMine: Bool
     let otherName: String
-    var status: DeliveryStatus? = nil   // only for my messages
+    var status: DeliveryStatus? = nil
     let onPay: () -> Void
     let onDecline: () -> Void
 
@@ -27,8 +27,6 @@ struct MessageBubble: View {
     private var time: String { message.createdAt.formatted(date: .omitted, time: .shortened) }
     private var firstName: String { otherName.split(separator: " ").first.map(String.init) ?? otherName }
 
-    // MARK: Text
-
     private var bubbleShape: UnevenRoundedRectangle {
         UnevenRoundedRectangle(
             topLeadingRadius: 18,
@@ -47,9 +45,6 @@ struct MessageBubble: View {
             .overlay { if !isMine { bubbleShape.stroke(Theme.rule, lineWidth: 1) } }
     }
 
-    // MARK: Money slips
-
-    // Money you moved: a solid gold slip.
     private var paymentSlip: some View {
         VStack(alignment: .leading, spacing: 0) {
             VStack(alignment: .leading, spacing: 4) {
@@ -77,7 +72,6 @@ struct MessageBubble: View {
         .background(Theme.gold, in: RoundedRectangle(cornerRadius: 18))
     }
 
-    // Money someone is asking for: an outlined slip until it is settled.
     private var requestSlip: some View {
         VStack(alignment: .leading, spacing: 0) {
             VStack(alignment: .leading, spacing: 4) {
@@ -141,7 +135,6 @@ struct MessageBubble: View {
     }
 }
 
-// "10:42 ✓✓" under my messages.
 struct StatusLine: View {
     let status: DeliveryStatus
     let time: String
@@ -185,8 +178,6 @@ struct StatusLine: View {
     }
 }
 
-// Tear line with a notch on each side. Notches are paper-colored circles,
-// so the chat background must be Theme.paper.
 struct PerforatedRule: View {
     var body: some View {
         ZStack {

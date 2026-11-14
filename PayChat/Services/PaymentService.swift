@@ -9,8 +9,6 @@ enum PayError: LocalizedError {
 enum PaymentService {
     static let maxRecharge = 5000
 
-    // Demo top-up: credit my balance and save a "recharge" txn in one batch.
-    // Firestore rules only allow this if both writes match.
     static func recharge(amount: Int, me: AppUser) async throws {
         guard let myId = me.id, amount > 0, amount <= maxRecharge else { return }
         let db = Firestore.firestore()
@@ -33,10 +31,6 @@ enum PaymentService {
         try await batch.commit()
     }
 
-    // One atomic Firestore transaction:
-    // debit sender, credit receiver, save txn record, post payment message,
-    // update chat preview, and (if paying a request) mark it paid.
-    // Either everything is written or nothing is.
     static func send(
         amount: Int,
         note: String,

@@ -47,7 +47,6 @@ struct ChatView: View {
             .defaultScrollAnchor(.bottom)
             .onChange(of: store.messages.count) {
                 withAnimation { proxy.scrollTo(store.messages.last?.id, anchor: .bottom) }
-                // New message arrived while I'm looking at the chat: it's read.
                 if store.messages.last?.senderId != myId { markRead() }
             }
             .onChange(of: store.messages.last?.id) {
@@ -83,7 +82,6 @@ struct ChatView: View {
 
     private var inputBar: some View {
         HStack(spacing: 10) {
-            // The one gold control in the chat: money lives behind it.
             Menu {
                 Button { moneyMode = .send } label: {
                     Label("Send money", systemImage: "arrow.up.right")
@@ -151,7 +149,6 @@ struct ChatView: View {
 
     private func markRead() {
         let chatId = store.chatId, uid = myId
-        // Only the newest message the server has confirmed.
         let lastId = store.messages.last { !store.pendingIds.contains($0.id ?? "") }?.id
         if lastId != nil, store.chat?.lastRead?[uid] == lastId,
            store.chat?.unreadCount(me: uid) == 0 { return }

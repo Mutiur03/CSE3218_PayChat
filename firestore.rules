@@ -7,8 +7,6 @@ service cloud.firestore {
     function txPath(id) { return /databases/$(database)/documents/txns/$(id); }
     function userPath(id) { return /databases/$(database)/documents/users/$(id); }
 
-    // A balance can only change when a NEW txn doc is created in the same
-    // transaction, the caller is its sender, and the change matches its amount.
     function validTransfer(uid) {
       let txId = request.resource.data.lastTxId;
       let tx = getAfter(txPath(txId)).data;
@@ -21,8 +19,6 @@ service cloud.firestore {
             || (uid == tx.to && delta == tx.amount));
     }
 
-    // Demo top-up: only my own balance, only up by the amount of a NEW
-    // "recharge" txn created in the same batch.
     function validRecharge(uid) {
       let txId = request.resource.data.lastTxId;
       let tx = getAfter(txPath(txId)).data;
@@ -42,7 +38,6 @@ service cloud.firestore {
         && request.resource.data.balance == 1000;
       allow update: if signedIn() && (validTransfer(uid) || validRecharge(uid));
 
-      // PIN hash: owner only
       match /private/{doc} {
         allow read, write: if signedIn() && me() == uid;
       }
@@ -59,7 +54,6 @@ service cloud.firestore {
         && getAfter(userPath(me())).data.lastTxId == txId
         && getAfter(userPath(request.resource.data.to)).data.lastTxId == txId;
 
-      // Recharge: to myself, capped at 5000 per top-up.
       allow create: if signedIn()
         && request.resource.data.type == 'recharge'
         && request.resource.data.from == me()
@@ -95,7 +89,6 @@ service cloud.firestore {
                   && msg().amount > 0 && msg().status == 'pending')
               || (msg().type == 'payment' && existsAfter(txPath(msg().txId))));
 
-        // Only the person who was asked can pay or decline a pending request.
         allow update: if signedIn() && me() in members()
           && resource.data.type == 'request'
           && resource.data.status == 'pending'

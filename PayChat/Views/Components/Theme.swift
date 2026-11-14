@@ -1,8 +1,6 @@
 import SwiftUI
 import UIKit
 
-// Paper and ink. Chat is monochrome; gold is reserved for money,
-// so a payment is the first thing the eye finds in a thread.
 enum Theme {
     static let paper    = Color(light: 0xF1F3EE, dark: 0x0F1311)
     static let surface  = Color(light: 0xFFFFFF, dark: 0x1A201C)
@@ -35,7 +33,6 @@ extension UIColor {
 }
 
 extension Font {
-    // Serif for money and headings. Everything else stays system sans.
     static func display(_ size: CGFloat) -> Font {
         .system(size: size, weight: .semibold, design: .serif)
     }
@@ -52,7 +49,7 @@ struct Hairline: View {
 }
 
 struct PrimaryButton: ButtonStyle {
-    var money = false      // gold = this button moves money
+    var money = false
     var compact = false
     @Environment(\.isEnabled) private var isEnabled
 
@@ -81,7 +78,6 @@ struct AvatarView: View {
 }
 
 extension View {
-    // Text fields are a line on the page, not a grey box.
     func underlined() -> some View {
         padding(.vertical, 12).overlay(alignment: .bottom) { Hairline() }
     }

@@ -2,7 +2,6 @@ import SwiftUI
 import UIKit
 import LocalAuthentication
 
-// Calls onVerified only after the PIN or Face ID passes.
 struct PinPadView: View {
     let title: String
     let onVerified: @MainActor () async throws -> Void

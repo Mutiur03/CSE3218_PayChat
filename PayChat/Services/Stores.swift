@@ -1,8 +1,6 @@
 import Foundation
 import FirebaseFirestore
 
-// Small live lists backed by Firestore snapshot listeners.
-
 @MainActor
 final class ChatListStore: ObservableObject {
     @Published var chats: [Chat] = []
@@ -11,7 +9,6 @@ final class ChatListStore: ObservableObject {
 
     var totalUnread: Int { chats.reduce(0) { $0 + $1.unreadCount(me: uid) } }
 
-    // Tell senders their newest message reached this device.
     private func ackDelivered(_ chats: [Chat], uid: String) {
         for chat in chats {
             guard let chatId = chat.id,
@@ -43,8 +40,8 @@ final class ChatListStore: ObservableObject {
 @MainActor
 final class MessageStore: ObservableObject {
     @Published var messages: [Message] = []
-    @Published var pendingIds: Set<String> = []   // not yet saved on the server
-    @Published var chat: Chat?                    // live copy for delivered/seen markers
+    @Published var pendingIds: Set<String> = []
+    @Published var chat: Chat?
     let chatId: String
     private var listener: ListenerRegistration?
     private var chatListener: ListenerRegistration?
@@ -81,7 +78,6 @@ final class MessageStore: ObservableObject {
         chatListener = nil
     }
 
-    // Status of a message I sent, from the other person's markers.
     func status(of message: Message, otherId: String) -> DeliveryStatus {
         guard let id = message.id else { return .sending }
         if pendingIds.contains(id) { return .sending }
