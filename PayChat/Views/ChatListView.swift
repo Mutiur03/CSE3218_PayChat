@@ -2,7 +2,7 @@ import SwiftUI
 
 struct ChatListView: View {
     let me: AppUser
-    @StateObject private var store = ChatListStore()
+    @ObservedObject var store: ChatListStore
     @State private var showNewChat = false
 
     var body: some View {
@@ -30,7 +30,6 @@ struct ChatListView: View {
             .background(Theme.paper)
             .toolbar(.hidden, for: .navigationBar)
             .sheet(isPresented: $showNewChat) { NewChatView(me: me) }
-            .onAppear { if let id = me.id { store.start(uid: id) } }
         }
     }
 
@@ -70,6 +69,8 @@ struct ChatRow: View {
     let chat: Chat
     let myId: String
 
+    private var unread: Int { chat.unreadCount(me: myId) }
+
     var body: some View {
         HStack(spacing: 14) {
             AvatarView(name: chat.otherName(me: myId))
@@ -78,15 +79,26 @@ struct ChatRow: View {
                     .font(.headline)
                     .foregroundStyle(Theme.ink)
                 Text(chat.lastMessage ?? "No messages yet")
-                    .font(.subheadline)
-                    .foregroundStyle(Theme.inkSoft)
+                    .font(unread > 0 ? .subheadline.weight(.semibold) : .subheadline)
+                    .foregroundStyle(unread > 0 ? Theme.ink : Theme.inkSoft)
                     .lineLimit(1)
             }
             Spacer()
-            if let date = chat.updatedAt {
-                Text(date.formatted(date: .omitted, time: .shortened))
-                    .font(.caption)
-                    .foregroundStyle(Theme.inkSoft)
+            VStack(alignment: .trailing, spacing: 6) {
+                if let date = chat.updatedAt {
+                    Text(date.formatted(date: .omitted, time: .shortened))
+                        .font(.caption.weight(unread > 0 ? .semibold : .regular))
+                        .foregroundStyle(unread > 0 ? Theme.incoming : Theme.inkSoft)
+                }
+                if unread > 0 {
+                    Text(unread > 99 ? "99+" : "\(unread)")
+                        .font(.caption2.weight(.bold).monospacedDigit())
+                        .foregroundStyle(.white)
+                        .padding(.horizontal, 7)
+                        .frame(minWidth: 20, minHeight: 20)
+                        .background(Theme.incoming, in: Capsule())
+                        .accessibilityLabel("\(unread) unread")
+                }
             }
         }
         .padding(.horizontal, 24)

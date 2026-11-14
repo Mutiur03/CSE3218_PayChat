@@ -16,6 +16,9 @@ struct Chat: Codable, Identifiable {
     var names: [String: String]
     var lastMessage: String?
     var updatedAt: Date?
+    var unread: [String: Int]?   // uid -> messages that user hasn't seen
+
+    func unreadCount(me: String) -> Int { max(unread?[me] ?? 0, 0) }
 
     func otherName(me: String) -> String {
         names.first { $0.key != me }?.value ?? "Unknown"

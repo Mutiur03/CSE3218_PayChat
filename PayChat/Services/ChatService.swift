@@ -26,7 +26,18 @@ enum ChatService {
         ], merge: true)
     }
 
-    static func sendText(_ text: String, chatId: String, from uid: String) async throws {
+    // Field path for "one more unread message for this user".
+    static func unreadBump(for uid: String) -> [AnyHashable: Any] {
+        ["unread.\(uid)": FieldValue.increment(Int64(1))]
+    }
+
+    static func markRead(chatId: String, uid: String) async {
+        guard !chatId.isEmpty, !uid.isEmpty else { return }
+        try? await db.collection("chats").document(chatId)
+            .updateData(["unread.\(uid)": 0])
+    }
+
+    static func sendText(_ text: String, chatId: String, from uid: String, to otherId: String) async throws {
         let chatRef = db.collection("chats").document(chatId)
         let batch = db.batch()
         batch.setData([
@@ -35,11 +46,12 @@ enum ChatService {
             "text": text,
             "createdAt": Date()
         ], forDocument: chatRef.collection("messages").document())
-        batch.updateData(["lastMessage": text, "updatedAt": Date()], forDocument: chatRef)
+        batch.updateData(["lastMessage": text, "updatedAt": Date()]
+            .merging(unreadBump(for: otherId)) { $1 }, forDocument: chatRef)
         try await batch.commit()
     }
 
-    static func requestMoney(_ amount: Int, note: String, chatId: String, from uid: String) async throws {
+    static func requestMoney(_ amount: Int, note: String, chatId: String, from uid: String, to otherId: String) async throws {
         let chatRef = db.collection("chats").document(chatId)
         let batch = db.batch()
         batch.setData([
@@ -50,7 +62,8 @@ enum ChatService {
             "status": "pending",
             "createdAt": Date()
         ], forDocument: chatRef.collection("messages").document())
-        batch.updateData(["lastMessage": "Requested \(amount.taka)", "updatedAt": Date()], forDocument: chatRef)
+        batch.updateData(["lastMessage": "Requested \(amount.taka)", "updatedAt": Date()]
+            .merging(unreadBump(for: otherId)) { $1 }, forDocument: chatRef)
         try await batch.commit()
     }
 

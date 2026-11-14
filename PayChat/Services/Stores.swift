@@ -7,9 +7,13 @@ import FirebaseFirestore
 final class ChatListStore: ObservableObject {
     @Published var chats: [Chat] = []
     private var listener: ListenerRegistration?
+    private var uid = ""
+
+    var totalUnread: Int { chats.reduce(0) { $0 + $1.unreadCount(me: uid) } }
 
     func start(uid: String) {
         guard listener == nil else { return }
+        self.uid = uid
         listener = Firestore.firestore().collection("chats")
             .whereField("members", arrayContains: uid)
             .addSnapshotListener { [weak self] snap, _ in

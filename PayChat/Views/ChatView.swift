@@ -45,6 +45,8 @@ struct ChatView: View {
             .defaultScrollAnchor(.bottom)
             .onChange(of: store.messages.count) {
                 withAnimation { proxy.scrollTo(store.messages.last?.id, anchor: .bottom) }
+                // New message arrived while I'm looking at the chat: it's read.
+                if store.messages.last?.senderId != myId { markRead() }
             }
         }
         .safeAreaInset(edge: .bottom) { inputBar }
@@ -52,8 +54,8 @@ struct ChatView: View {
         .navigationBarTitleDisplayMode(.inline)
         .toolbar(.visible, for: .navigationBar)
         .toolbar(.hidden, for: .tabBar)
-        .onAppear { store.start() }
-        .onDisappear { store.stop() }
+        .onAppear { store.start(); markRead() }
+        .onDisappear { store.stop(); markRead() }
         .sheet(item: $moneyMode) { mode in
             MoneySheet(mode: mode, me: me, otherName: otherName) { amount, note in
                 try await handleMoney(mode, amount: amount, note: note)
@@ -121,7 +123,7 @@ struct ChatView: View {
         let message = text.trimmingCharacters(in: .whitespacesAndNewlines)
         text = ""
         Task {
-            do { try await ChatService.sendText(message, chatId: store.chatId, from: myId) }
+            do { try await ChatService.sendText(message, chatId: store.chatId, from: myId, to: otherId) }
             catch { self.error = error.localizedDescription }
         }
     }
@@ -132,7 +134,7 @@ struct ChatView: View {
             try await PaymentService.send(amount: amount, note: note, from: me,
                                           toId: otherId, toName: otherName, chatId: store.chatId)
         case .request:
-            try await ChatService.requestMoney(amount, note: note, chatId: store.chatId, from: myId)
+            try await ChatService.requestMoney(amount, note: note, chatId: store.chatId, from: myId, to: otherId)
         }
     }
 
@@ -140,6 +142,11 @@ struct ChatView: View {
         try await PaymentService.send(amount: request.amount ?? 0, note: request.text, from: me,
                                       toId: request.senderId, toName: otherName,
                                       chatId: store.chatId, payingRequestId: request.id)
+    }
+
+    private func markRead() {
+        let chatId = store.chatId, uid = myId
+        Task { await ChatService.markRead(chatId: chatId, uid: uid) }
     }
 
     private func decline(_ request: Message) {

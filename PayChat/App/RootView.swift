@@ -40,13 +40,16 @@ struct RootView: View {
 
 struct MainTabView: View {
     let me: AppUser
+    @StateObject private var chats = ChatListStore()
 
     var body: some View {
         TabView {
-            ChatListView(me: me)
+            ChatListView(me: me, store: chats)
                 .tabItem { Label("Chats", systemImage: "bubble.left.and.bubble.right") }
+                .badge(chats.totalUnread)
             WalletView(me: me)
                 .tabItem { Label("Wallet", systemImage: "creditcard") }
         }
+        .onAppear { if let id = me.id { chats.start(uid: id) } }
     }
 }

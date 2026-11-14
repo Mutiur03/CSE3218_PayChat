@@ -96,7 +96,8 @@ enum PaymentService {
 
                 transaction.updateData([
                     "lastMessage": "Sent \(amount.taka)",
-                    "updatedAt": now
+                    "updatedAt": now,
+                    "unread.\(toId)": FieldValue.increment(Int64(1))
                 ], forDocument: chatRef)
 
                 if let requestId = payingRequestId {
