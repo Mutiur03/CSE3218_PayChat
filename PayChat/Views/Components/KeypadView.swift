@@ -5,6 +5,7 @@ struct KeypadView: View {
     let onDigit: (String) -> Void
     let onDelete: () -> Void
     var onBiometric: (() -> Void)? = nil
+    var biometricIcon = "faceid"
 
     private let rows = [["1", "2", "3"], ["4", "5", "6"], ["7", "8", "9"]]
 
@@ -17,7 +18,8 @@ struct KeypadView: View {
             }
             HStack(spacing: 0) {
                 if let onBiometric {
-                    key({ Image(systemName: "faceid").font(.title2) }, action: onBiometric)
+                    key({ Image(systemName: biometricIcon).font(.title2) }, action: onBiometric)
+                        .accessibilityLabel(biometricIcon == "touchid" ? "Use Touch ID" : "Use Face ID")
                 } else {
                     Color.clear.frame(maxWidth: .infinity, minHeight: 60)
                 }

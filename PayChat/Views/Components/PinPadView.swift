@@ -9,6 +9,7 @@ struct PinPadView: View {
     @State private var pin = ""
     @State private var error: String?
     @State private var busy = false
+    @State private var biometry = LAContext.availableBiometry
 
     var body: some View {
         VStack(spacing: 28) {
@@ -37,7 +38,8 @@ struct PinPadView: View {
             KeypadView(
                 onDigit: tap,
                 onDelete: { if !pin.isEmpty { pin.removeLast() } },
-                onBiometric: { Task { await useBiometrics() } }
+                onBiometric: biometry == .none ? nil : { Task { await useBiometrics() } },
+                biometricIcon: biometry == .touchID ? "touchid" : "faceid"
             )
             .disabled(busy)
         }
@@ -68,17 +70,47 @@ struct PinPadView: View {
         }
     }
 
+    private var biometryName: String { biometry == .touchID ? "Touch ID" : "Face ID" }
+
     private func useBiometrics() async {
+        error = nil
         let context = LAContext()
-        guard context.canEvaluatePolicy(.deviceOwnerAuthenticationWithBiometrics, error: nil) else {
-            error = "Face ID not available. Use your PIN."
+        context.localizedFallbackTitle = "Use PIN"
+        var policyError: NSError?
+        guard context.canEvaluatePolicy(.deviceOwnerAuthenticationWithBiometrics, error: &policyError) else {
+            error = message(for: policyError.map { LAError(_nsError: $0) })
             return
         }
-        let ok = (try? await context.evaluatePolicy(
-            .deviceOwnerAuthenticationWithBiometrics,
-            localizedReason: "Confirm payment"
-        )) ?? false
-        if ok { await complete() }
+        do {
+            if try await context.evaluatePolicy(.deviceOwnerAuthenticationWithBiometrics,
+                                                localizedReason: title) {
+                await complete()
+            }
+        } catch let laError as LAError {
+            if let text = message(for: laError) {
+                UINotificationFeedbackGenerator().notificationOccurred(.error)
+                error = text
+            }
+        } catch {
+            self.error = "\(biometryName) failed. Use your PIN."
+        }
+    }
+
+    private func message(for laError: LAError?) -> String? {
+        switch laError?.code {
+        case .userCancel, .systemCancel, .appCancel, .userFallback:
+            return nil
+        case .authenticationFailed:
+            return "\(biometryName) didn't match. Try again or use your PIN."
+        case .biometryLockout:
+            return "\(biometryName) is locked. Use your PIN."
+        case .biometryNotEnrolled:
+            return "\(biometryName) isn't set up on this device. Use your PIN."
+        case .biometryNotAvailable:
+            return "\(biometryName) is turned off for PayChat in Settings. Use your PIN."
+        default:
+            return "\(biometryName) not available. Use your PIN."
+        }
     }
 
     private func complete() async {
@@ -92,5 +124,13 @@ struct PinPadView: View {
             pin = ""
         }
         busy = false
+    }
+}
+
+extension LAContext {
+    static var availableBiometry: LABiometryType {
+        let context = LAContext()
+        _ = context.canEvaluatePolicy(.deviceOwnerAuthenticationWithBiometrics, error: nil)
+        return context.biometryType
     }
 }

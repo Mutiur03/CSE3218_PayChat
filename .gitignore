@@ -4,3 +4,4 @@ DerivedData/
 build/
 *.bak
 *.xcuserstate
+GoogleService-Info.plist
