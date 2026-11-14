@@ -94,11 +94,11 @@ enum PaymentService {
                     "createdAt": now
                 ], forDocument: msgRef)
 
-                transaction.updateData([
-                    "lastMessage": "Sent \(amount.taka)",
-                    "updatedAt": now,
-                    "unread.\(toId)": FieldValue.increment(Int64(1))
-                ], forDocument: chatRef)
+                transaction.updateData(
+                    (["lastMessage": "Sent \(amount.taka)", "updatedAt": now] as [AnyHashable: Any])
+                        .merging(ChatService.lastMessageFields(
+                            id: msgRef.documentID, sender: myId, to: toId)) { $1 },
+                    forDocument: chatRef)
 
                 if let requestId = payingRequestId {
                     transaction.updateData(

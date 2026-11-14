@@ -31,29 +31,53 @@ enum ChatService {
         ["unread.\(uid)": FieldValue.increment(Int64(1))]
     }
 
-    static func markRead(chatId: String, uid: String) async {
+    // Fields written with every new message so the other side can ack it.
+    static func lastMessageFields(id: String, sender: String, to otherId: String) -> [AnyHashable: Any] {
+        unreadBump(for: otherId).merging([
+            "lastMessageId": id,
+            "lastSenderId": sender,
+            "lastDelivered.\(sender)": id,
+            "lastRead.\(sender)": id
+        ]) { $1 }
+    }
+
+    // I've seen everything up to `lastMessageId` (which implies delivered).
+    static func markRead(chatId: String, uid: String, lastMessageId: String?) async {
         guard !chatId.isEmpty, !uid.isEmpty else { return }
+        var fields: [AnyHashable: Any] = ["unread.\(uid)": 0]
+        if let lastMessageId {
+            fields["lastRead.\(uid)"] = lastMessageId
+            fields["lastDelivered.\(uid)"] = lastMessageId
+        }
+        try? await db.collection("chats").document(chatId).updateData(fields)
+    }
+
+    // My app received the newest message in this chat.
+    static func markDelivered(chatId: String, uid: String, messageId: String) async {
         try? await db.collection("chats").document(chatId)
-            .updateData(["unread.\(uid)": 0])
+            .updateData(["lastDelivered.\(uid)": messageId])
     }
 
     static func sendText(_ text: String, chatId: String, from uid: String, to otherId: String) async throws {
         let chatRef = db.collection("chats").document(chatId)
         let batch = db.batch()
+        let msgRef = chatRef.collection("messages").document()
         batch.setData([
             "senderId": uid,
             "type": "text",
             "text": text,
             "createdAt": Date()
-        ], forDocument: chatRef.collection("messages").document())
+        ], forDocument: msgRef)
         batch.updateData(["lastMessage": text, "updatedAt": Date()]
-            .merging(unreadBump(for: otherId)) { $1 }, forDocument: chatRef)
+            .merging(lastMessageFields(id: msgRef.documentID, sender: uid, to: otherId)) { $1 },
+            forDocument: chatRef)
         try await batch.commit()
     }
 
     static func requestMoney(_ amount: Int, note: String, chatId: String, from uid: String, to otherId: String) async throws {
         let chatRef = db.collection("chats").document(chatId)
         let batch = db.batch()
+        let msgRef = chatRef.collection("messages").document()
         batch.setData([
             "senderId": uid,
             "type": "request",
@@ -61,9 +85,10 @@ enum ChatService {
             "amount": amount,
             "status": "pending",
             "createdAt": Date()
-        ], forDocument: chatRef.collection("messages").document())
+        ], forDocument: msgRef)
         batch.updateData(["lastMessage": "Requested \(amount.taka)", "updatedAt": Date()]
-            .merging(unreadBump(for: otherId)) { $1 }, forDocument: chatRef)
+            .merging(lastMessageFields(id: msgRef.documentID, sender: uid, to: otherId)) { $1 },
+            forDocument: chatRef)
         try await batch.commit()
     }
 

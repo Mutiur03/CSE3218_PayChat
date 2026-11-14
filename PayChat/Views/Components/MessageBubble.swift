@@ -4,16 +4,20 @@ struct MessageBubble: View {
     let message: Message
     let isMine: Bool
     let otherName: String
+    var status: DeliveryStatus? = nil   // only for my messages
     let onPay: () -> Void
     let onDecline: () -> Void
 
     var body: some View {
         HStack {
             if isMine { Spacer(minLength: 56) }
-            switch message.type {
-            case .text: textBubble
-            case .payment: paymentSlip
-            case .request: requestSlip
+            VStack(alignment: isMine ? .trailing : .leading, spacing: 3) {
+                switch message.type {
+                case .text: textBubble
+                case .payment: paymentSlip
+                case .request: requestSlip
+                }
+                if let status { StatusLine(status: status, time: time) }
             }
             if !isMine { Spacer(minLength: 56) }
         }
@@ -133,6 +137,50 @@ struct MessageBubble: View {
             Text("Declined")
                 .font(.footnote.weight(.semibold))
                 .foregroundStyle(Theme.danger)
+        }
+    }
+}
+
+// "10:42 ✓✓" under my messages.
+struct StatusLine: View {
+    let status: DeliveryStatus
+    let time: String
+
+    var body: some View {
+        HStack(spacing: 4) {
+            Text(time)
+            icon
+        }
+        .font(.caption2)
+        .foregroundStyle(Theme.inkSoft)
+        .padding(.horizontal, 4)
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel("\(time), \(label)")
+    }
+
+    private var label: String {
+        switch status {
+        case .sending: "Sending"
+        case .sent: "Sent"
+        case .delivered: "Delivered"
+        case .seen: "Seen"
+        }
+    }
+
+    @ViewBuilder
+    private var icon: some View {
+        switch status {
+        case .sending:
+            Image(systemName: "clock")
+        case .sent:
+            Image(systemName: "checkmark").fontWeight(.semibold)
+        case .delivered, .seen:
+            HStack(spacing: -5) {
+                Image(systemName: "checkmark")
+                Image(systemName: "checkmark")
+            }
+            .fontWeight(.semibold)
+            .foregroundStyle(status == .seen ? Theme.incoming : Theme.inkSoft)
         }
     }
 }

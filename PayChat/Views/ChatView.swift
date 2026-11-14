@@ -33,6 +33,8 @@ struct ChatView: View {
                             message: message,
                             isMine: message.senderId == myId,
                             otherName: otherName,
+                            status: message.senderId == myId
+                                ? store.status(of: message, otherId: otherId) : nil,
                             onPay: { payingRequest = message },
                             onDecline: { decline(message) }
                         )
@@ -46,6 +48,9 @@ struct ChatView: View {
             .onChange(of: store.messages.count) {
                 withAnimation { proxy.scrollTo(store.messages.last?.id, anchor: .bottom) }
                 // New message arrived while I'm looking at the chat: it's read.
+                if store.messages.last?.senderId != myId { markRead() }
+            }
+            .onChange(of: store.messages.last?.id) {
                 if store.messages.last?.senderId != myId { markRead() }
             }
         }
@@ -146,7 +151,11 @@ struct ChatView: View {
 
     private func markRead() {
         let chatId = store.chatId, uid = myId
-        Task { await ChatService.markRead(chatId: chatId, uid: uid) }
+        // Only the newest message the server has confirmed.
+        let lastId = store.messages.last { !store.pendingIds.contains($0.id ?? "") }?.id
+        if lastId != nil, store.chat?.lastRead?[uid] == lastId,
+           store.chat?.unreadCount(me: uid) == 0 { return }
+        Task { await ChatService.markRead(chatId: chatId, uid: uid, lastMessageId: lastId) }
     }
 
     private func decline(_ request: Message) {

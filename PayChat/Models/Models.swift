@@ -17,6 +17,10 @@ struct Chat: Codable, Identifiable {
     var lastMessage: String?
     var updatedAt: Date?
     var unread: [String: Int]?   // uid -> messages that user hasn't seen
+    var lastMessageId: String?
+    var lastSenderId: String?
+    var lastDelivered: [String: String]?  // uid -> newest message id their app received
+    var lastRead: [String: String]?       // uid -> newest message id they've seen
 
     func unreadCount(me: String) -> Int { max(unread?[me] ?? 0, 0) }
 
@@ -31,6 +35,11 @@ enum MessageType: String, Codable {
 
 enum RequestStatus: String, Codable {
     case pending, paid, declined
+}
+
+// Delivery state of a message I sent.
+enum DeliveryStatus {
+    case sending, sent, delivered, seen
 }
 
 // chats/{chatId}/messages/{id}
