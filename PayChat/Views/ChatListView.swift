@@ -4,6 +4,8 @@ struct ChatListView: View {
     let me: AppUser
     @ObservedObject var store: ChatListStore
     @State private var showNewChat = false
+    @State private var opened: Chat?
+    @State private var pending: Chat?
 
     var body: some View {
         NavigationStack {
@@ -34,7 +36,15 @@ struct ChatListView: View {
                 .accessibilityLabel("New chat")
             }
             .toolbar(.hidden, for: .navigationBar)
-            .sheet(isPresented: $showNewChat) { NewChatView(me: me) }
+            .sheet(isPresented: $showNewChat, onDismiss: { opened = pending; pending = nil }) {
+                NewChatView(me: me) { pending = $0 }
+            }
+            .navigationDestination(isPresented: Binding(
+                get: { opened != nil },
+                set: { if !$0 { opened = nil } }
+            )) {
+                if let opened { ChatView(chat: opened, me: me) }
+            }
         }
     }
 

@@ -2,6 +2,7 @@ import SwiftUI
 
 struct NewChatView: View {
     let me: AppUser
+    let onOpen: (Chat) -> Void
     @Environment(\.dismiss) private var dismiss
     @State private var email = ""
     @State private var found: [AppUser] = []
@@ -82,6 +83,9 @@ struct NewChatView: View {
     private func start(with user: AppUser) async {
         do {
             try await ChatService.openChat(me: me, other: user)
+            guard let myId = me.id, let otherId = user.id else { return }
+            onOpen(Chat(id: ChatService.chatId(myId, otherId), members: [myId, otherId].sorted(),
+                        names: [myId: me.name, otherId: user.name]))
             dismiss()
         } catch {
             info = error.localizedDescription

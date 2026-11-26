@@ -9,6 +9,7 @@ struct AuthView: View {
     @State private var pin = ""
     @State private var error: String?
     @State private var loading = false
+    @State private var notice: String?
 
     private var isValid: Bool {
         let base = email.contains("@") && password.count >= 6
@@ -45,6 +46,12 @@ struct AuthView: View {
                         .underlined()
                     SecureField("Password (6+ characters)", text: $password)
                         .underlined()
+                    if !isSignUp {
+                        Button("Forgot password?") { Task { await resetPassword() } }
+                            .font(.footnote.weight(.medium))
+                            .frame(maxWidth: .infinity, alignment: .trailing)
+                            .padding(.top, 8)
+                    }
                     if isSignUp {
                         SecureField("4-digit payment PIN", text: $pin)
                             .keyboardType(.numberPad)
@@ -53,6 +60,13 @@ struct AuthView: View {
                     }
                 }
                 .padding(.top, 32)
+
+                if let notice {
+                    Text(notice)
+                        .font(.footnote)
+                        .foregroundStyle(Theme.incoming)
+                        .padding(.top, 12)
+                }
 
                 if let error = error ?? auth.profileError {
                     Text(error)
@@ -96,9 +110,26 @@ struct AuthView: View {
         .background(Theme.paper)
     }
 
+    private func resetPassword() async {
+        error = nil
+        notice = nil
+        let address = email.trimmingCharacters(in: .whitespaces)
+        guard address.contains("@") else {
+            error = "Enter your email above, then tap Forgot password."
+            return
+        }
+        do {
+            try await auth.sendPasswordReset(email: address)
+            notice = "Reset link sent to \(address). Check your inbox and spam."
+        } catch {
+            self.error = error.localizedDescription
+        }
+    }
+
     private func submit() async {
         loading = true
         error = nil
+        notice = nil
         auth.profileError = nil
         do {
             if isSignUp {

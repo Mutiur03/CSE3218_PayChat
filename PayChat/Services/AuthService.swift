@@ -54,6 +54,10 @@ final class AuthService: ObservableObject {
         _ = try await Auth.auth().signIn(withEmail: email, password: password)
     }
 
+    func sendPasswordReset(email: String) async throws {
+        try await Auth.auth().sendPasswordReset(withEmail: email)
+    }
+
     func signUp(name: String, email: String, password: String, pin: String) async throws {
         let result = try await Auth.auth().createUser(withEmail: email, password: password)
         let uid = result.user.uid
