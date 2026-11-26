@@ -14,17 +14,12 @@ struct NewChatView: View {
                 Text("Search by name or the email they signed up with.")
                     .foregroundStyle(Theme.inkSoft)
 
-                HStack(spacing: 12) {
-                    TextField("Name or email", text: $email)
-                        .textInputAutocapitalization(.never)
-                        .autocorrectionDisabled()
-                        .submitLabel(.search)
-                        .onSubmit { Task { await search() } }
-                        .underlined()
-                    Button("Find") { Task { await search() } }
-                        .fontWeight(.semibold)
-                        .disabled(email.isEmpty || searching)
-                }
+                TextField("Name or email", text: $email)
+                    .textInputAutocapitalization(.never)
+                    .autocorrectionDisabled()
+                    .submitLabel(.search)
+                    .underlined()
+                    .task(id: email) { await search() }
 
                 if searching { ProgressView() }
 
@@ -65,13 +60,20 @@ struct NewChatView: View {
     }
 
     private func search() async {
-        found = []
+        let query = email.trimmingCharacters(in: .whitespaces)
         info = nil
+        guard !query.isEmpty else { found = []; searching = false; return }
         searching = true
+        try? await Task.sleep(for: .milliseconds(350))
+        guard !Task.isCancelled else { return }
         do {
-            found = try await ChatService.findUsers(email).filter { $0.id != me.id }
-            if found.isEmpty { info = "No one found with that name or email." }
+            let users = try await ChatService.findUsers(query).filter { $0.id != me.id }
+            guard !Task.isCancelled else { return }
+            found = users
+            if users.isEmpty { info = "No one found with that name or email." }
         } catch {
+            guard !Task.isCancelled else { return }
+            found = []
             info = error.localizedDescription
         }
         searching = false

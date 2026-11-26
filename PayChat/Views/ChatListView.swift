@@ -45,7 +45,8 @@ struct ChatListView: View {
                     NavigationLink {
                         ChatView(chat: chat, me: me)
                     } label: {
-                        ChatRow(chat: chat, myId: me.id ?? "")
+                        ChatRow(chat: chat, myId: me.id ?? "",
+                                photo: chat.otherId(me: me.id ?? "").flatMap { store.photos[$0] })
                     }
                     .buttonStyle(.plain)
                     Hairline().padding(.leading, 84)
@@ -74,12 +75,13 @@ struct ChatListView: View {
 struct ChatRow: View {
     let chat: Chat
     let myId: String
+    var photo: String? = nil
 
     private var unread: Int { chat.unreadCount(me: myId) }
 
     var body: some View {
         HStack(spacing: 14) {
-            AvatarView(name: chat.otherName(me: myId))
+            AvatarView(name: chat.otherName(me: myId), photo: photo)
             VStack(alignment: .leading, spacing: 3) {
                 Text(chat.otherName(me: myId))
                     .font(.headline)

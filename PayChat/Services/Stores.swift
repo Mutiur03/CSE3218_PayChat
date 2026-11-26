@@ -5,7 +5,19 @@ import FirebaseFirestore
 final class ChatListStore: ObservableObject {
     @Published var chats: [Chat] = []
     private var listener: ListenerRegistration?
+    @Published var photos: [String: String] = [:]
+    private var photoListeners: [String: ListenerRegistration] = [:]
     private var uid = ""
+
+    private func watchPhotos(_ chats: [Chat], uid: String) {
+        for id in chats.compactMap({ $0.otherId(me: uid) }) where photoListeners[id] == nil {
+            photoListeners[id] = Firestore.firestore().collection("users").document(id)
+                .addSnapshotListener { [weak self] snap, _ in
+                    let photo = snap?.data()?["photo"] as? String
+                    Task { @MainActor in self?.photos[id] = photo }
+                }
+        }
+    }
 
     var totalUnread: Int { chats.reduce(0) { $0 + $1.unreadCount(me: uid) } }
 
@@ -31,6 +43,7 @@ final class ChatListStore: ObservableObject {
                 let fromServer = snap?.metadata.isFromCache == false
                 Task { @MainActor in
                     self?.chats = chats
+                    self?.watchPhotos(chats, uid: uid)
                     if fromServer { self?.ackDelivered(chats, uid: uid) }
                 }
             }

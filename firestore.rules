@@ -100,9 +100,9 @@ service cloud.firestore {
         allow update: if signedIn() && me() in members()
           && resource.data.type == 'text'
           && resource.data.senderId == me()
-          && resource.data.unsent != true
+          && resource.data.get('unsent', false) != true
           && msg().diff(resource.data).affectedKeys().hasOnly(['text', 'edited', 'unsent'])
-          && (msg().unsent == true || (msg().text is string && msg().text.size() > 0));
+          && (msg().get('unsent', false) == true || (msg().text is string && msg().text.size() > 0));
 
         allow update: if signedIn() && me() in members()
           && resource.data.type == 'request'

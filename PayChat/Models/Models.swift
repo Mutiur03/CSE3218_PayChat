@@ -23,6 +23,8 @@ struct Chat: Codable, Identifiable {
 
     func unreadCount(me: String) -> Int { max(unread?[me] ?? 0, 0) }
 
+    func otherId(me: String) -> String? { members.first { $0 != me } }
+
     func otherName(me: String) -> String {
         names.first { $0.key != me }?.value ?? "Unknown"
     }
