@@ -9,7 +9,6 @@ struct PinPadView: View {
     @State private var pin = ""
     @State private var error: String?
     @State private var busy = false
-    @FocusState private var focused: Bool
     @State private var biometry = LAContext.availableBiometry
 
     var body: some View {
@@ -34,35 +33,27 @@ struct PinPadView: View {
             }
             .frame(height: 20)
 
-            if biometry != .none {
-                Button { Task { await useBiometrics() } } label: {
-                    Label("Use \(biometryName)", systemImage: biometry == .touchID ? "touchid" : "faceid")
-                        .font(.subheadline.weight(.semibold))
-                }
-                .disabled(busy)
-            }
-
             Spacer()
+
+            KeypadView(
+                onDigit: tap,
+                onDelete: { if !pin.isEmpty { pin.removeLast() } },
+                onBiometric: biometry == .none ? nil : { Task { await useBiometrics() } },
+                biometricIcon: biometry == .touchID ? "touchid" : "faceid"
+            )
+            .disabled(busy)
         }
         .padding(.horizontal, 24)
         .padding(.bottom, 8)
         .background(Theme.paper)
-        .overlay {
-            TextField("", text: $pin)
-                .keyboardType(.numberPad)
-                .focused($focused)
-                .opacity(0.011)
-                .frame(width: 1, height: 1)
-                .accessibilityLabel("Payment PIN")
-        }
-        .contentShape(Rectangle())
-        .onTapGesture { focused = true }
-        .task { focused = true }
-        .onChange(of: pin) {
-            let digits = String(pin.filter(\.isNumber).prefix(4))
-            if digits != pin { pin = digits; return }
-            if !pin.isEmpty { error = nil }
-            if pin.count == 4 && !busy { Task { await checkPin() } }
+    }
+
+    private func tap(_ digit: String) {
+        guard pin.count < 4 else { return }
+        error = nil
+        pin.append(digit)
+        if pin.count == 4 {
+            Task { await checkPin() }
         }
     }
 
