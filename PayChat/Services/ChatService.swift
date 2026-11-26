@@ -16,6 +16,16 @@ enum ChatService {
         return try snap.documents.first?.data(as: AppUser.self)
     }
 
+    static func findUsers(_ query: String) async throws -> [AppUser] {
+        let q = query.trimmingCharacters(in: .whitespaces).lowercased()
+        if q.contains("@") { return try await findUser(email: q).map { [$0] } ?? [] }
+        // ponytail: client-side filter over the first 500 users, add a lowercase name field + prefix query if the user base grows
+        let snap = try await db.collection("users").limit(to: 500).getDocuments()
+        return snap.documents
+            .compactMap { try? $0.data(as: AppUser.self) }
+            .filter { $0.name.lowercased().contains(q) }
+    }
+
     static func openChat(me: AppUser, other: AppUser) async throws {
         guard let myId = me.id, let otherId = other.id else { return }
         try await db.collection("chats").document(chatId(myId, otherId)).setData([

@@ -4,21 +4,22 @@ struct NewChatView: View {
     let me: AppUser
     @Environment(\.dismiss) private var dismiss
     @State private var email = ""
-    @State private var found: AppUser?
+    @State private var found: [AppUser] = []
     @State private var info: String?
     @State private var searching = false
 
     var body: some View {
         NavigationStack {
             VStack(alignment: .leading, spacing: 20) {
-                Text("Search by the email they signed up with.")
+                Text("Search by name or the email they signed up with.")
                     .foregroundStyle(Theme.inkSoft)
 
                 HStack(spacing: 12) {
-                    TextField("Friend's email", text: $email)
-                        .keyboardType(.emailAddress)
+                    TextField("Name or email", text: $email)
                         .textInputAutocapitalization(.never)
                         .autocorrectionDisabled()
+                        .submitLabel(.search)
+                        .onSubmit { Task { await search() } }
                         .underlined()
                     Button("Find") { Task { await search() } }
                         .fontWeight(.semibold)
@@ -31,22 +32,24 @@ struct NewChatView: View {
                     Text(info).foregroundStyle(Theme.inkSoft)
                 }
 
-                if let user = found {
-                    HStack(spacing: 14) {
-                        AvatarView(name: user.name)
-                        VStack(alignment: .leading, spacing: 2) {
-                            Text(user.name).font(.headline)
-                            Text(user.email).font(.caption).foregroundStyle(Theme.inkSoft)
+                ScrollView {
+                    VStack(spacing: 16) {
+                        ForEach(found) { user in
+                            HStack(spacing: 14) {
+                                AvatarView(name: user.name, photo: user.photo)
+                                VStack(alignment: .leading, spacing: 2) {
+                                    Text(user.name).font(.headline)
+                                    Text(user.email).font(.caption).foregroundStyle(Theme.inkSoft)
+                                }
+                                Spacer()
+                                Button("Start chat") { Task { await start(with: user) } }
+                                    .buttonStyle(PrimaryButton(compact: true))
+                                    .frame(width: 110)
+                            }
                         }
-                        Spacer()
-                        Button("Start chat") { Task { await start(with: user) } }
-                            .buttonStyle(PrimaryButton(compact: true))
-                            .frame(width: 110)
                     }
                     .padding(.top, 8)
                 }
-
-                Spacer()
             }
             .padding(24)
             .background(Theme.paper)
@@ -58,19 +61,19 @@ struct NewChatView: View {
                 }
             }
         }
-        .presentationDetents([.medium])
+        .presentationDetents([.medium, .large])
     }
 
     private func search() async {
-        found = nil
+        found = []
         info = nil
-        if email.lowercased() == me.email {
-            info = "That's your own email."
-            return
-        }
         searching = true
-        found = try? await ChatService.findUser(email: email)
-        if found == nil { info = "No one has signed up with that email." }
+        do {
+            found = try await ChatService.findUsers(email).filter { $0.id != me.id }
+            if found.isEmpty { info = "No one found with that name or email." }
+        } catch {
+            info = error.localizedDescription
+        }
         searching = false
     }
 

@@ -8,40 +8,51 @@ struct ProfileView: View {
     @State private var pickedItem: PhotosPickerItem?
     @State private var current = ""
     @State private var newPassword = ""
+    @State private var confirmPassword = ""
     @State private var busy = false
     @State private var message: String?
     @State private var failed = false
 
     private var trimmedName: String { name.trimmingCharacters(in: .whitespacesAndNewlines) }
     private var nameChanged: Bool { !trimmedName.isEmpty && trimmedName != me.name }
-    private var canChangePassword: Bool { !current.isEmpty && newPassword.count >= 6 }
+    private var canChangePassword: Bool { !current.isEmpty && newPassword.count >= 6 && newPassword == confirmPassword }
 
     var body: some View {
         NavigationStack {
             ScrollView {
                 VStack(alignment: .leading, spacing: 28) {
                     Text("Profile").font(Font.display(34))
+                        .padding(.top, 8)
 
-                    HStack(spacing: 18) {
-                        AvatarView(name: me.name, photo: me.photo, size: 84)
-                        VStack(alignment: .leading, spacing: 10) {
-                            PhotosPicker(selection: $pickedItem, matching: .images) {
-                                Text(me.photo == nil ? "Add photo" : "Change photo")
-                                    .font(.subheadline.weight(.semibold))
-                            }
-                            if me.photo != nil {
-                                Button("Remove photo", role: .destructive) { run { try await auth.updatePhoto(nil) } }
-                                    .font(.subheadline)
-                            }
+                    VStack(spacing: 10) {
+                        PhotosPicker(selection: $pickedItem, matching: .images) {
+                            AvatarView(name: me.name, photo: me.photo, size: 116)
+                                .overlay(Circle().stroke(Theme.rule, lineWidth: 1))
+                                .overlay(alignment: .bottomTrailing) {
+                                    Image(systemName: busy ? "hourglass" : "pencil")
+                                        .font(.system(size: 14, weight: .bold))
+                                        .foregroundStyle(Theme.onGold)
+                                        .frame(width: 36, height: 36)
+                                        .background(Theme.gold, in: Circle())
+                                        .overlay(Circle().stroke(Theme.paper, lineWidth: 3))
+                                }
+                        }
+                        .accessibilityLabel(me.photo == nil ? "Add photo" : "Change photo")
+                        Text(me.name).font(Font.display(24))
+                        Text(me.email).font(.footnote).foregroundStyle(Theme.inkSoft)
+                        if me.photo != nil {
+                            Button("Remove photo", role: .destructive) { run { try await auth.updatePhoto(nil) } }
+                                .font(.footnote.weight(.medium))
+                                .disabled(busy)
                         }
                     }
+                    .frame(maxWidth: .infinity)
 
                     VStack(alignment: .leading, spacing: 8) {
                         Text("Name").font(.subheadline).foregroundStyle(Theme.inkSoft)
                         TextField("Your name", text: $name)
                             .textContentType(.name)
                             .underlined()
-                        Text(me.email).font(.footnote).foregroundStyle(Theme.inkSoft)
                         Button("Save name") { run { try await auth.updateName(trimmedName) } }
                             .buttonStyle(PrimaryButton(compact: true))
                             .disabled(!nameChanged || busy)
@@ -56,11 +67,20 @@ struct ProfileView: View {
                         SecureField("New password (6+ characters)", text: $newPassword)
                             .textContentType(.newPassword)
                             .underlined()
+                        SecureField("Confirm new password", text: $confirmPassword)
+                            .textContentType(.newPassword)
+                            .underlined()
+                        if !confirmPassword.isEmpty && confirmPassword != newPassword {
+                            Text("Passwords don't match.")
+                                .font(.footnote)
+                                .foregroundStyle(Theme.danger)
+                        }
                         Button("Change password") {
                             run {
                                 try await auth.changePassword(current: current, new: newPassword)
                                 current = ""
                                 newPassword = ""
+                                confirmPassword = ""
                             }
                         }
                         .buttonStyle(PrimaryButton(compact: true))

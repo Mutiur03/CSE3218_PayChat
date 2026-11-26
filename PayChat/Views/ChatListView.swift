@@ -59,7 +59,7 @@ struct ChatListView: View {
         VStack(alignment: .leading, spacing: 16) {
             Text("No chats yet")
                 .font(Font.display(24))
-            Text("Find a friend by email to start your first chat.")
+            Text("Find a friend by name or email to start your first chat.")
                 .foregroundStyle(Theme.inkSoft)
             Button("Start a chat") { showNewChat = true }
                 .buttonStyle(PrimaryButton())
