@@ -11,15 +11,7 @@ struct ChatListView: View {
                 HStack {
                     Text("Chats").font(Font.display(34))
                     Spacer()
-                    Button { showNewChat = true } label: {
-                        Image(systemName: "plus")
-                            .font(.system(size: 17, weight: .semibold))
-                            .foregroundStyle(Theme.ink)
-                            .frame(width: 40, height: 40)
-                            .background(Theme.surface, in: Circle())
-                            .overlay(Circle().stroke(Theme.rule, lineWidth: 1))
-                    }
-                    .accessibilityLabel("New chat")
+                    AccountMenu(me: me)
                 }
                 .padding(.horizontal, 24)
                 .padding(.top, 8)
@@ -28,6 +20,19 @@ struct ChatListView: View {
                 if store.chats.isEmpty { empty } else { list }
             }
             .background(Theme.paper)
+            .overlay(alignment: .bottomTrailing) {
+                Button { showNewChat = true } label: {
+                    Image(systemName: "square.and.pencil")
+                        .font(.system(size: 20, weight: .semibold))
+                        .foregroundStyle(Theme.onGold)
+                        .frame(width: 58, height: 58)
+                        .background(Theme.gold, in: Circle())
+                        .shadow(color: .black.opacity(0.18), radius: 8, y: 4)
+                }
+                .padding(.trailing, 24)
+                .padding(.bottom, 20)
+                .accessibilityLabel("New chat")
+            }
             .toolbar(.hidden, for: .navigationBar)
             .sheet(isPresented: $showNewChat) { NewChatView(me: me) }
         }
@@ -46,6 +51,7 @@ struct ChatListView: View {
                     Hairline().padding(.leading, 84)
                 }
             }
+            .padding(.bottom, 90)
         }
     }
 

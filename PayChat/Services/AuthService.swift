@@ -76,6 +76,28 @@ final class AuthService: ObservableObject {
         }
     }
 
+    func updateName(_ name: String) async throws {
+        guard let uid else { return }
+        let db = Firestore.firestore()
+        try await db.collection("users").document(uid).updateData(["name": name])
+        let chats = try await db.collection("chats").whereField("members", arrayContains: uid).getDocuments()
+        let batch = db.batch()
+        for doc in chats.documents { batch.updateData(["names.\(uid)": name], forDocument: doc.reference) }
+        try await batch.commit()
+    }
+
+    func updatePhoto(_ base64: String?) async throws {
+        guard let uid else { return }
+        try await Firestore.firestore().collection("users").document(uid)
+            .updateData(["photo": base64 ?? FieldValue.delete()])
+    }
+
+    func changePassword(current: String, new: String) async throws {
+        guard let user = Auth.auth().currentUser, let email = user.email else { return }
+        try await user.reauthenticate(with: EmailAuthProvider.credential(withEmail: email, password: current))
+        try await user.updatePassword(to: new)
+    }
+
     func deleteIncompleteAccount() async {
         do {
             try await Auth.auth().currentUser?.delete()

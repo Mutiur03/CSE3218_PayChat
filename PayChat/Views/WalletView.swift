@@ -2,7 +2,6 @@ import SwiftUI
 
 struct WalletView: View {
     let me: AppUser
-    @EnvironmentObject var auth: AuthService
     @StateObject private var store = TxnStore()
     @State private var showRecharge = false
 
@@ -69,13 +68,7 @@ struct WalletView: View {
         HStack {
             Text("Wallet").font(Font.display(34))
             Spacer()
-            Menu {
-                Text(me.email)
-                Button("Sign out", role: .destructive) { auth.signOut() }
-            } label: {
-                AvatarView(name: me.name, size: 40)
-            }
-            .accessibilityLabel("Account")
+            AccountMenu(me: me)
         }
         .padding(.top, 8)
     }

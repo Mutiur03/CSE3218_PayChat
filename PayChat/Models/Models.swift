@@ -6,6 +6,7 @@ struct AppUser: Codable, Identifiable {
     var name: String
     var email: String
     var balance: Int
+    var photo: String?
 }
 
 struct Chat: Codable, Identifiable {
@@ -47,6 +48,8 @@ struct Message: Codable, Identifiable {
     var amount: Int?
     var status: RequestStatus?
     var txId: String?
+    var edited: Bool?
+    var unsent: Bool?
     var createdAt: Date
 }
 

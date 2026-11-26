@@ -31,12 +31,20 @@ service cloud.firestore {
         && request.resource.data.balance - resource.data.balance == tx.amount;
     }
 
+    function validProfile(uid) {
+      let d = request.resource.data;
+      return uid == me()
+        && d.diff(resource.data).affectedKeys().hasOnly(['name', 'photo'])
+        && d.name is string && d.name.size() > 0 && d.name.size() <= 40
+        && (!('photo' in d) || d.photo.size() < 150000);
+    }
+
     match /users/{uid} {
       allow read: if signedIn();
       allow create: if signedIn() && me() == uid
         && request.resource.data.keys().hasOnly(['name', 'email', 'balance'])
         && request.resource.data.balance == 1000;
-      allow update: if signedIn() && (validTransfer(uid) || validRecharge(uid));
+      allow update: if signedIn() && (validTransfer(uid) || validRecharge(uid) || validProfile(uid));
 
       match /private/{doc} {
         allow read, write: if signedIn() && me() == uid;
@@ -88,6 +96,13 @@ service cloud.firestore {
               || (msg().type == 'request' && msg().amount is int
                   && msg().amount > 0 && msg().status == 'pending')
               || (msg().type == 'payment' && existsAfter(txPath(msg().txId))));
+
+        allow update: if signedIn() && me() in members()
+          && resource.data.type == 'text'
+          && resource.data.senderId == me()
+          && resource.data.unsent != true
+          && msg().diff(resource.data).affectedKeys().hasOnly(['text', 'edited', 'unsent'])
+          && (msg().unsent == true || (msg().text is string && msg().text.size() > 0));
 
         allow update: if signedIn() && me() in members()
           && resource.data.type == 'request'

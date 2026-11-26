@@ -47,6 +47,8 @@ struct MainTabView: View {
                 .badge(chats.totalUnread)
             WalletView(me: me)
                 .tabItem { Label("Wallet", systemImage: "creditcard") }
+            ProfileView(me: me)
+                .tabItem { Label("Profile", systemImage: "person.crop.circle") }
         }
         .onAppear { if let id = me.id { chats.start(uid: id) } }
     }

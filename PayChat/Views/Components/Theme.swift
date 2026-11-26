@@ -66,14 +66,38 @@ struct PrimaryButton: ButtonStyle {
 
 struct AvatarView: View {
     let name: String
+    var photo: String? = nil
     var size: CGFloat = 44
 
     var body: some View {
-        Text(String(name.prefix(1)).uppercased())
-            .font(.system(size: size * 0.45, weight: .semibold, design: .serif))
-            .foregroundStyle(Theme.paper)
-            .frame(width: size, height: size)
-            .background(Theme.ink, in: Circle())
+        if let photo, let data = Data(base64Encoded: photo), let image = UIImage(data: data) {
+            Image(uiImage: image)
+                .resizable()
+                .scaledToFill()
+                .frame(width: size, height: size)
+                .clipShape(Circle())
+        } else {
+            Text(String(name.prefix(1)).uppercased())
+                .font(.system(size: size * 0.45, weight: .semibold, design: .serif))
+                .foregroundStyle(Theme.paper)
+                .frame(width: size, height: size)
+                .background(Theme.ink, in: Circle())
+        }
+    }
+}
+
+struct AccountMenu: View {
+    let me: AppUser
+    @EnvironmentObject var auth: AuthService
+
+    var body: some View {
+        Menu {
+            Text(me.name)
+            Button("Sign out", role: .destructive) { auth.signOut() }
+        } label: {
+            AvatarView(name: me.name, photo: me.photo, size: 40)
+        }
+        .accessibilityLabel("Account")
     }
 }
 

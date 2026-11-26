@@ -13,6 +13,7 @@ struct ChatView: View {
     @State private var moneyMode: MoneyMode?
     @State private var payingRequest: Message?
     @State private var error: String?
+    @State private var editing: Message?
 
     init(chat: Chat, me: AppUser) {
         self.chat = chat
@@ -36,7 +37,9 @@ struct ChatView: View {
                             status: message.senderId == myId
                                 ? store.status(of: message, otherId: otherId) : nil,
                             onPay: { payingRequest = message },
-                            onDecline: { decline(message) }
+                            onDecline: { decline(message) },
+                            onEdit: canModify(message) ? { editing = message; text = message.text } : nil,
+                            onUnsend: canModify(message) ? { unsend(message) } : nil
                         )
                         .id(message.id)
                     }
@@ -80,7 +83,31 @@ struct ChatView: View {
         }
     }
 
+    private func canModify(_ m: Message) -> Bool {
+        m.senderId == myId && m.type == .text && m.unsent != true && !store.pendingIds.contains(m.id ?? "")
+    }
+
     private var inputBar: some View {
+        VStack(spacing: 0) {
+            if let editing {
+                HStack {
+                    Label("Editing message", systemImage: "pencil")
+                        .font(.footnote.weight(.medium))
+                        .foregroundStyle(Theme.inkSoft)
+                    Spacer()
+                    Button("Cancel") { self.editing = nil; text = "" }
+                        .font(.footnote.weight(.semibold))
+                }
+                .padding(.horizontal, 14)
+                .padding(.top, 8)
+            }
+            inputRow
+        }
+        .background(Theme.paper)
+        .overlay(alignment: .top) { Hairline() }
+    }
+
+    private var inputRow: some View {
         HStack(spacing: 10) {
             Menu {
                 Button { moneyMode = .send } label: {
@@ -118,13 +145,27 @@ struct ChatView: View {
         }
         .padding(.horizontal, 14)
         .padding(.vertical, 8)
-        .background(Theme.paper)
-        .overlay(alignment: .top) { Hairline() }
+    }
+
+    private func unsend(_ message: Message) {
+        Task {
+            do { try await ChatService.unsend(message, chat: store.chat, chatId: store.chatId) }
+            catch { self.error = error.localizedDescription }
+        }
     }
 
     private func sendText() {
         let message = text.trimmingCharacters(in: .whitespacesAndNewlines)
         text = ""
+        if let target = editing {
+            editing = nil
+            guard message != target.text else { return }
+            Task {
+                do { try await ChatService.edit(target, to: message, chat: store.chat, chatId: store.chatId) }
+                catch { self.error = error.localizedDescription }
+            }
+            return
+        }
         Task {
             do { try await ChatService.sendText(message, chatId: store.chatId, from: myId, to: otherId) }
             catch { self.error = error.localizedDescription }

@@ -69,6 +69,24 @@ enum ChatService {
         try await batch.commit()
     }
 
+    static func edit(_ message: Message, to text: String, chat: Chat?, chatId: String) async throws {
+        guard let id = message.id else { return }
+        let chatRef = db.collection("chats").document(chatId)
+        let batch = db.batch()
+        batch.updateData(["text": text, "edited": true], forDocument: chatRef.collection("messages").document(id))
+        if chat?.lastMessageId == id { batch.updateData(["lastMessage": text], forDocument: chatRef) }
+        try await batch.commit()
+    }
+
+    static func unsend(_ message: Message, chat: Chat?, chatId: String) async throws {
+        guard let id = message.id else { return }
+        let chatRef = db.collection("chats").document(chatId)
+        let batch = db.batch()
+        batch.updateData(["text": "", "unsent": true], forDocument: chatRef.collection("messages").document(id))
+        if chat?.lastMessageId == id { batch.updateData(["lastMessage": "Message unsent"], forDocument: chatRef) }
+        try await batch.commit()
+    }
+
     static func requestMoney(_ amount: Int, note: String, chatId: String, from uid: String, to otherId: String) async throws {
         let chatRef = db.collection("chats").document(chatId)
         let batch = db.batch()

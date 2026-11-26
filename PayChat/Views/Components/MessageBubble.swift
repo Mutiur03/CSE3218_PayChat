@@ -7,6 +7,8 @@ struct MessageBubble: View {
     var status: DeliveryStatus? = nil
     let onPay: () -> Void
     let onDecline: () -> Void
+    var onEdit: (() -> Void)? = nil
+    var onUnsend: (() -> Void)? = nil
 
     var body: some View {
         HStack {
@@ -36,13 +38,37 @@ struct MessageBubble: View {
         )
     }
 
+    @ViewBuilder
     private var textBubble: some View {
-        Text(message.text)
+        if message.unsent == true {
+            Text(isMine ? "You unsent a message" : "\(firstName) unsent a message")
+                .font(.footnote)
+                .italic()
+                .foregroundStyle(Theme.inkSoft)
+                .padding(.horizontal, 14)
+                .padding(.vertical, 10)
+                .overlay(bubbleShape.stroke(Theme.rule, lineWidth: 1))
+        } else {
+            VStack(alignment: isMine ? .trailing : .leading, spacing: 2) {
+                Text(message.text)
+                if message.edited == true {
+                    Text("Edited").font(.caption2).opacity(0.6)
+                }
+            }
             .padding(.horizontal, 14)
             .padding(.vertical, 10)
             .foregroundStyle(isMine ? Theme.paper : Theme.ink)
             .background(isMine ? Theme.ink : Theme.surface, in: bubbleShape)
             .overlay { if !isMine { bubbleShape.stroke(Theme.rule, lineWidth: 1) } }
+            .contextMenu {
+                if let onEdit, let onUnsend {
+                    Button(action: onEdit) { Label("Edit", systemImage: "pencil") }
+                    Button(role: .destructive, action: onUnsend) {
+                        Label("Unsend", systemImage: "arrow.uturn.backward")
+                    }
+                }
+            }
+        }
     }
 
     private var paymentSlip: some View {
