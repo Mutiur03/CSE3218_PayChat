@@ -9,7 +9,7 @@ struct AuthView: View {
     @State private var pin = ""
     @State private var error: String?
     @State private var loading = false
-    @State private var notice: String?
+    @State private var showReset = false
 
     private var isValid: Bool {
         let base = email.contains("@") && password.count >= 6
@@ -47,7 +47,7 @@ struct AuthView: View {
                     SecureField("Password (6+ characters)", text: $password)
                         .underlined()
                     if !isSignUp {
-                        Button("Forgot password?") { Task { await resetPassword() } }
+                        Button("Forgot password?") { showReset = true }
                             .font(.footnote.weight(.medium))
                             .frame(maxWidth: .infinity, alignment: .trailing)
                             .padding(.top, 8)
@@ -60,13 +60,6 @@ struct AuthView: View {
                     }
                 }
                 .padding(.top, 32)
-
-                if let notice {
-                    Text(notice)
-                        .font(.footnote)
-                        .foregroundStyle(Theme.incoming)
-                        .padding(.top, 12)
-                }
 
                 if let error = error ?? auth.profileError {
                     Text(error)
@@ -108,28 +101,12 @@ struct AuthView: View {
         }
         .scrollDismissesKeyboard(.interactively)
         .background(Theme.paper)
-    }
-
-    private func resetPassword() async {
-        error = nil
-        notice = nil
-        let address = email.trimmingCharacters(in: .whitespaces)
-        guard address.contains("@") else {
-            error = "Enter your email above, then tap Forgot password."
-            return
-        }
-        do {
-            try await auth.sendPasswordReset(email: address)
-            notice = "Reset link sent to \(address). Check your inbox and spam."
-        } catch {
-            self.error = error.localizedDescription
-        }
+        .sheet(isPresented: $showReset) { ForgotPasswordView(email: email) }
     }
 
     private func submit() async {
         loading = true
         error = nil
-        notice = nil
         auth.profileError = nil
         do {
             if isSignUp {
@@ -142,5 +119,72 @@ struct AuthView: View {
             self.error = error.localizedDescription
         }
         loading = false
+    }
+}
+
+struct ForgotPasswordView: View {
+    @EnvironmentObject var auth: AuthService
+    @Environment(\.dismiss) private var dismiss
+    @State var email: String
+    @State private var sending = false
+    @State private var sent = false
+    @State private var error: String?
+
+    private var address: String { email.trimmingCharacters(in: .whitespaces) }
+
+    var body: some View {
+        NavigationStack {
+            VStack(alignment: .leading, spacing: 20) {
+                Text("Reset your password")
+                    .font(Font.display(32))
+                Text("Enter your account email and we'll send you a link to set a new password.")
+                    .foregroundStyle(Theme.inkSoft)
+
+                TextField("Email", text: $email)
+                    .keyboardType(.emailAddress)
+                    .textContentType(.emailAddress)
+                    .textInputAutocapitalization(.never)
+                    .autocorrectionDisabled()
+                    .underlined()
+
+                if sent {
+                    Text("Reset link sent to \(address). Check your inbox and spam.")
+                        .font(.footnote)
+                        .foregroundStyle(Theme.incoming)
+                } else if let error {
+                    Text(error).font(.footnote).foregroundStyle(Theme.danger)
+                }
+
+                Button {
+                    Task { await send() }
+                } label: {
+                    if sending { ProgressView().tint(Theme.paper) } else { Text(sent ? "Send again" : "Send reset link") }
+                }
+                .buttonStyle(PrimaryButton())
+                .disabled(!address.contains("@") || sending)
+
+                Spacer()
+            }
+            .padding(28)
+            .background(Theme.paper)
+            .toolbar {
+                ToolbarItem(placement: .cancellationAction) {
+                    Button(sent ? "Done" : "Cancel") { dismiss() }
+                }
+            }
+        }
+    }
+
+    private func send() async {
+        sending = true
+        error = nil
+        do {
+            try await auth.sendPasswordReset(email: address)
+            sent = true
+        } catch {
+            sent = false
+            self.error = error.localizedDescription
+        }
+        sending = false
     }
 }
